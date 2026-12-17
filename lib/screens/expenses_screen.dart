@@ -63,6 +63,11 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                       const SizedBox(height: 10),
                       Text(_compare(s.expenseCents, prev), style: context.tt.bodySmall?.copyWith(color: c.muted)),
                     ],
+                    if (s.investmentCents > 0) ...[
+                      const SizedBox(height: 10),
+                      const Divider(),
+                      KeyValue(t.investments, money(s.investmentCents), color: c.income),
+                    ],
                     if (s.expensesByCategory.isNotEmpty) ...[
                       const SizedBox(height: 10),
                       const Divider(),

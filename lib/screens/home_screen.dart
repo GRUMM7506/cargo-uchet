@@ -42,6 +42,9 @@ class _HomeScreenState extends State<HomeScreen> {
             if (_month.contains(p.paidAt)) (p.paidAt, PaymentTile(p)),
           for (final e in store.expenses)
             if (_month.contains(e.spentAt)) (e.spentAt, ExpenseTile(e)),
+          for (final i in store.investments)
+            if (_month.contains(i.investedAt))
+              (i.investedAt, InvestmentTile(i)),
         ];
         final debtors = store.debtors;
 
@@ -104,6 +107,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     color: context.colors.expense,
                     background: context.colors.expenseBg,
                     onTap: () => _open(const ExpenseFormPage()),
+                  ),
+                  _QuickAction(
+                    icon: Icons.account_balance_wallet_outlined,
+                    label: t.investment,
+                    color: context.colors.income,
+                    background: context.colors.incomeBg,
+                    onTap: () => _open(const InvestmentFormPage()),
                   ),
                   _QuickAction(
                     icon: Icons.person_add_alt_1_outlined,

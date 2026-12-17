@@ -183,6 +183,25 @@ class ExpenseTile extends StatelessWidget {
   }
 }
 
+class InvestmentTile extends StatelessWidget {
+  final Investment i;
+  final bool showDate;
+
+  const InvestmentTile(this.i, {super.key, this.showDate = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return ListRow(
+      leading: IconBadge(Icons.account_balance_wallet_outlined, color: c.income, background: c.incomeBg),
+      title: t.investment,
+      subtitle: [if (showDate) shortDay(i.investedAt), if (i.note.isNotEmpty) i.note].join(' · '),
+      trailing: Text(money(i.amountCents, cur: i.currency), style: amountStyle(15, color: c.income)),
+      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => InvestmentFormPage(investment: i))),
+    );
+  }
+}
+
 IconData categoryIcon(String category) {
   final c = category.toLowerCase();
   bool has(List<String> words) => words.any(c.contains);

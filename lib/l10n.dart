@@ -171,6 +171,13 @@ abstract class S {
   String get enterCategory;
   String get comment;
   String get deleteExpenseQ;
+  String get personalInvestment;
+  String get personalInvestmentHint;
+  String get investments;
+  String get investment;
+  String get newInvestment;
+  String get deleteInvestmentQ;
+  String get investmentHint;
   List<String> get defaultCategories;
   String forOrder(String title);
 
@@ -666,6 +673,20 @@ class _Ru extends S {
   String get comment => 'Комментарий';
   @override
   String get deleteExpenseQ => 'Удалить этот расход?';
+  @override
+  String get personalInvestment => 'Личное вложение';
+  @override
+  String get personalInvestmentHint => 'Деньги владельца, внесённые в компанию';
+  @override
+  String get investments => 'Личные вложения';
+  @override
+  String get investment => 'Инвестиция';
+  @override
+  String get newInvestment => 'Новое вложение';
+  @override
+  String get deleteInvestmentQ => 'Удалить эту инвестицию?';
+  @override
+  String get investmentHint => 'Например: оплаченные забытые счета или личные деньги в компанию';
   @override
   List<String> get defaultCategories => const ['Китай', 'Груз', 'Машина', 'Материалы', 'Аренда', 'Зарплата', 'Прочее'];
   @override
@@ -1315,6 +1336,20 @@ class _Uz extends S {
   String get comment => 'Izoh';
   @override
   String get deleteExpenseQ => 'Bu xarajatni oʻchirasizmi?';
+  @override
+  String get personalInvestment => 'Shaxsiy kirim';
+  @override
+  String get personalInvestmentHint => 'Egasi kompaniyaga qoʻshgan shaxsiy mablagʻ';
+  @override
+  String get investments => 'Shaxsiy kirimlar';
+  @override
+  String get investment => 'Investitsiya';
+  @override
+  String get newInvestment => 'Yangi investitsiya';
+  @override
+  String get deleteInvestmentQ => 'Bu investitsiyani oʻchirasizmi?';
+  @override
+  String get investmentHint => 'Masalan: toʻlangan unutilgan hisoblar yoki shaxsiy mablagʻ';
   @override
   List<String> get defaultCategories =>
       const ['Xitoy', 'Yuk', 'Mashina', 'Materiallar', 'Ijara', 'Ish haqi', 'Boshqa'];

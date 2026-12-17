@@ -72,6 +72,7 @@ class _MonthReportScreenState extends State<MonthReportScreen> {
               SectionCard(children: [
                 KeyValue(t.incomeFull, money(s.incomeCents), color: c.income),
                 KeyValue(t.expenseFull, money(s.expenseCents), color: c.expense),
+                KeyValue(t.investments, money(s.investmentCents), color: c.income),
                 const Divider(height: 18),
                 KeyValue(s.profitCents >= 0 ? t.profit : t.loss, money(s.profitCents),
                     color: s.profitCents >= 0 ? c.income : c.expense, strong: true),

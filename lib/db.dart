@@ -3,7 +3,7 @@ import 'package:sqflite/sqflite.dart';
 
 class AppDatabase {
   static const fileName = 'cargo_uchet.db';
-  static const version = 4;
+  static const version = 6;
 
   static Future<String> path() async => p.join(await getDatabasesPath(), fileName);
 
@@ -17,11 +17,15 @@ class AppDatabase {
         await _upgradeTo2(db);
         await _upgradeTo3(db);
         await _upgradeTo4(db);
+        await _upgradeTo5(db);
+        await _upgradeTo6(db);
       },
       onUpgrade: (db, from, to) async {
         if (from < 2) await _upgradeTo2(db);
         if (from < 3) await _upgradeTo3(db);
         if (from < 4) await _upgradeTo4(db);
+        if (from < 5) await _upgradeTo5(db);
+        if (from < 6) await _upgradeTo6(db);
       },
     );
   }
@@ -104,6 +108,30 @@ class AppDatabase {
       )''');
   }
 
+  /// v5: личные вложения владельца в компанию.
+  static Future<void> _upgradeTo5(Database db) async {
+    await db.execute('ALTER TABLE expenses ADD COLUMN is_investment INTEGER NOT NULL DEFAULT 0');
+  }
+
+  /// v6: инвестиции владельца как отдельные записи, не расходы.
+  static Future<void> _upgradeTo6(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS investments (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        currency TEXT NOT NULL DEFAULT 'USD',
+        amount_cents INTEGER NOT NULL,
+        invested_at TEXT NOT NULL,
+        note TEXT NOT NULL DEFAULT ''
+      )''');
+    await db.execute('''
+      INSERT INTO investments (currency, amount_cents, invested_at, note)
+      SELECT currency, amount_cents, spent_at, note
+      FROM expenses
+      WHERE is_investment = 1
+    ''');
+    await db.execute('DELETE FROM expenses WHERE is_investment = 1');
+  }
+
   /// Проверяет, что файл — наша база (для восстановления из копии).
   static Future<bool> isValidBackup(String filePath) async {
     Database? db;
@@ -111,7 +139,7 @@ class AppDatabase {
       db = await openDatabase(filePath, readOnly: true, singleInstance: false);
       final rows = await db.rawQuery("SELECT name FROM sqlite_master WHERE type='table'");
       final names = rows.map((r) => r['name']).toSet();
-      return names.containsAll(['clients', 'orders', 'payments', 'expenses']);
+      return names.containsAll(['clients', 'orders', 'payments', 'expenses', 'investments']);
     } catch (_) {
       return false;
     } finally {

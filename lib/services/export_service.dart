@@ -80,6 +80,7 @@ class ExportService {
       _row(sum, ['  ${t.deposits}, $main', _usd(s.depositsCents)]);
       _row(sum, ['  ${t.paymentsLabel}, $main', _usd(s.paymentsCents)]);
       _row(sum, ['${t.expenseFull}, $main', _usd(s.expenseCents)]);
+      _row(sum, ['${t.investments}, $main', _usd(s.investmentCents)]);
       _row(sum, ['${s.profitCents >= 0 ? t.profit : t.loss}, $main', _usd(s.profitCents)], bold: true);
       _row(sum, ['']);
       _row(sum, [t.ordersAccepted, s.ordersCount]);
@@ -94,20 +95,21 @@ class ExportService {
         }
       }
     } else {
-      _row(sum, [t.monthCol, '${t.income} $main', '${t.expense} $main', '${t.profit} $main', t.ordersCountLabel,
+      _row(sum, [t.monthCol, '${t.income} $main', '${t.expense} $main', '${t.investments} $main', '${t.profit} $main', t.ordersCountLabel,
         '${t.onSum} $main', '${t.deposits} $main'], bold: true);
-      var ti = 0, te = 0, to = 0, tc = 0, td = 0;
+      var ti = 0, te = 0, tiv = 0, to = 0, tc = 0, td = 0;
       for (final m in _s.months) {
         final s = _s.summary(m);
         ti += s.incomeCents;
         te += s.expenseCents;
+        tiv += s.investmentCents;
         to += s.ordersCents;
         tc += s.ordersCount;
         td += s.depositsCents;
-        _row(sum, [m.label, _usd(s.incomeCents), _usd(s.expenseCents), _usd(s.profitCents), s.ordersCount,
+        _row(sum, [m.label, _usd(s.incomeCents), _usd(s.expenseCents), _usd(s.investmentCents), _usd(s.profitCents), s.ordersCount,
           _usd(s.ordersCents), _usd(s.depositsCents)]);
       }
-      _row(sum, [t.total, _usd(ti), _usd(te), _usd(ti - te), tc, _usd(to), _usd(td)], bold: true);
+      _row(sum, [t.total, _usd(ti), _usd(te), _usd(tiv), _usd(ti - te), tc, _usd(to), _usd(td)], bold: true);
       _row(sum, ['']);
       _row(sum, ['${t.debtNow}, $main', _usd(_s.totalDebt)]);
     }
@@ -197,6 +199,18 @@ class ExportService {
     }
     _row(exp, [t.total, '', '', '', _usd(expTotal)], bold: true);
 
+    // --- Личные вложения ---
+    final inv = book[t.investments];
+    _widths(inv, [12, 12, 8, 14, 34]);
+    _row(inv, [t.date, t.amount, t.currencyCol, '${t.amount}, $main', t.comment], bold: true);
+    var invTotal = 0;
+    for (final x in _s.investments.reversed.where((x) => inRange(x.investedAt))) {
+      final v = fx.convert(x.amountCents, x.currency, main, x.investedAt);
+      invTotal += v;
+      _row(inv, [dateStr(x.investedAt), _usd(x.amountCents), x.currency, _usd(v), x.note]);
+    }
+    _row(inv, [t.total, '', '', _usd(invTotal)], bold: true);
+
     // --- Клиенты (долги на сегодня) ---
     final cl = book[t.sheetClients];
     _widths(cl, [24, 16, 30, 20]);
@@ -262,6 +276,7 @@ class ExportService {
     final logo = pw.MemoryImage((await rootBundle.load('assets/images/logo.png')).buffer.asUint8List());
     final ords = _s.orders.reversed.where((x) => month.contains(x.acceptedAt)).toList();
     final exps = _s.expenses.reversed.where((x) => month.contains(x.spentAt)).toList();
+    final invs = _s.investments.reversed.where((x) => month.contains(x.investedAt)).toList();
     final incomes = <(DateTime, List<String>)>[
       for (final o in _s.orders)
         if (o.depositCents > 0 && month.contains(o.depositDate))
@@ -296,6 +311,7 @@ class ExportService {
           child: pw.Column(children: [
             _kv(t.incomeFull, money(s.incomeCents), color: PdfColors.green800),
             _kv(t.expenseFull, money(s.expenseCents), color: PdfColors.red800),
+            _kv(t.investments, money(s.investmentCents), color: PdfColors.green800),
             pw.Divider(),
             _kv(s.profitCents >= 0 ? t.profit : t.loss, money(s.profitCents),
                 bold: true, color: s.profitCents >= 0 ? PdfColors.green800 : PdfColors.red800),
@@ -329,6 +345,12 @@ class ExportService {
           [t.date, t.category, t.amount, t.comment],
           [for (final x in exps) [dateStr(x.spentAt), x.category, money(x.amountCents, cur: x.currency), x.note]],
           right: {2},
+        ),
+        _h('${t.investments} (${invs.length})'),
+        _table(
+          [t.date, t.amount, t.comment],
+          [for (final x in invs) [dateStr(x.investedAt), money(x.amountCents, cur: x.currency), x.note]],
+          right: {1},
         ),
         if (s.expensesByCategory.isNotEmpty) ...[
           _h(t.byCategory),

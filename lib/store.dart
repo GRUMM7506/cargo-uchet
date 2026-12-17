@@ -27,6 +27,7 @@ class AppStore extends ChangeNotifier {
   List<Order> orders = [];
   List<Payment> payments = [];
   List<Expense> expenses = [];
+  List<Investment> investments = [];
 
   Map<int, Map<String, int>> _buckets = {};
   Map<int, int> _paidByOrder = {};
@@ -55,6 +56,7 @@ class AppStore extends ChangeNotifier {
     orders = (await db.query('orders', orderBy: 'accepted_at DESC, id DESC')).map(Order.fromMap).toList();
     payments = (await db.query('payments', orderBy: 'paid_at DESC, id DESC')).map(Payment.fromMap).toList();
     expenses = (await db.query('expenses', orderBy: 'spent_at DESC, id DESC')).map(Expense.fromMap).toList();
+    investments = (await db.query('investments', orderBy: 'invested_at DESC, id DESC')).map(Investment.fromMap).toList();
     _compute();
     notifyListeners();
   }
@@ -166,7 +168,7 @@ class AppStore extends ChangeNotifier {
   MonthSummary summary(YearMonth m, [String? cur]) {
     final to = cur ?? main;
     final fx = Fx.I;
-    var pays = 0, deps = 0, expense = 0, ordSum = 0, ordCount = 0;
+    var pays = 0, deps = 0, expense = 0, investment = 0, ordSum = 0, ordCount = 0;
     final byCat = <String, int>{};
     for (final p in payments) {
       if (m.contains(p.paidAt)) pays += fx.convert(p.amountCents, p.currency, to, p.paidAt);
@@ -187,12 +189,18 @@ class AppStore extends ChangeNotifier {
         byCat[e.category] = (byCat[e.category] ?? 0) + v;
       }
     }
+    for (final i in investments) {
+      if (m.contains(i.investedAt)) {
+        investment += fx.convert(i.amountCents, i.currency, to, i.investedAt);
+      }
+    }
     final sortedCat = Map.fromEntries(byCat.entries.toList()..sort((a, b) => b.value.compareTo(a.value)));
     return MonthSummary(
       month: m,
       paymentsCents: pays,
       depositsCents: deps,
       expenseCents: expense,
+      investmentCents: investment,
       ordersCents: ordSum,
       ordersCount: ordCount,
       expensesByCategory: sortedCat,
@@ -211,6 +219,9 @@ class AppStore extends ChangeNotifier {
     }
     for (final e in expenses) {
       set.add(YearMonth.of(e.spentAt));
+    }
+    for (final i in investments) {
+      set.add(YearMonth.of(i.investedAt));
     }
     return set.toList()..sort((a, b) => b.compareTo(a));
   }
@@ -279,6 +290,7 @@ class AppStore extends ChangeNotifier {
     return _save('payments', applied.toMap());
   }
   Future<int> saveExpense(Expense e) => _save('expenses', e.toMap());
+  Future<int> saveInvestment(Investment i) => _save('investments', i.toMap());
 
   Future<void> deleteClient(int id) async {
     final photos = [clientById(id)?.photo, for (final o in ordersOf(id)) o.photo];
@@ -296,6 +308,7 @@ class AppStore extends ChangeNotifier {
 
   Future<void> deletePayment(int id) => _delete('payments', id);
   Future<void> deleteExpense(int id) => _delete('expenses', id);
+  Future<void> deleteInvestment(int id) => _delete('investments', id);
 
   /// Удалить все записи (клиенты, заказы, оплаты, расходы и фото). Настройки и курсы остаются.
   Future<void> clearAll() async {
@@ -303,6 +316,7 @@ class AppStore extends ChangeNotifier {
       await tx.delete('payments');
       await tx.delete('orders');
       await tx.delete('expenses');
+      await tx.delete('investments');
       await tx.delete('clients');
     });
     await reload();

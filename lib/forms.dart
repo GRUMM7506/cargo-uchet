@@ -350,6 +350,90 @@ class _ClientFormPageState extends State<ClientFormPage> {
   }
 }
 
+// ======================= Инвестиция =======================
+
+class InvestmentFormPage extends StatefulWidget {
+  final Investment? investment;
+
+  const InvestmentFormPage({super.key, this.investment});
+
+  @override
+  State<InvestmentFormPage> createState() => _InvestmentFormPageState();
+}
+
+class _InvestmentFormPageState extends State<InvestmentFormPage> {
+  final _key = GlobalKey<FormState>();
+  late final _amount = TextEditingController(
+    text: widget.investment == null ? '' : moneyInput(widget.investment!.amountCents),
+  );
+  late final _note = TextEditingController(text: widget.investment?.note ?? '');
+  late DateTime _date = widget.investment?.investedAt ?? today();
+  late String _currency = widget.investment?.currency ?? _settings.currency;
+
+  Future<void> _save() async {
+    if (!_key.currentState!.validate()) return;
+    await _store.saveInvestment(Investment(
+      id: widget.investment?.id,
+      currency: _currency,
+      amountCents: parseMoney(_amount.text)!,
+      investedAt: _date,
+      note: _note.text.trim(),
+    ));
+    if (mounted) Navigator.pop(context, true);
+  }
+
+  Future<void> _delete() async {
+    if (!await confirm(context, t.deleteInvestmentQ)) return;
+    await _store.deleteInvestment(widget.investment!.id!);
+    if (mounted) Navigator.pop(context, true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return _FormScaffold(
+      title: widget.investment == null ? t.newInvestment : t.investment,
+      formKey: _key,
+      onSave: _save,
+      onDelete: widget.investment == null ? null : _delete,
+      children: [
+        SectionCard(
+          title: t.personalInvestment,
+          children: [
+            Text(t.personalInvestmentHint, style: context.tt.bodyMedium?.copyWith(color: c.muted)),
+          ],
+        ),
+        _gap,
+        TextFormField(
+          controller: _amount,
+          autofocus: widget.investment == null,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: _decimalOnly,
+          style: amountStyle(26, color: c.income),
+          decoration: _dec(
+            t.amount,
+            icon: Icons.account_balance_wallet_outlined,
+            suffixIcon: CurrencyButton(value: _currency, onChanged: (x) => setState(() => _currency = x)),
+          ),
+          validator: (v) {
+            final x = parseMoney(v ?? '');
+            if (x == null || x <= 0) return t.enterAmount;
+            return null;
+          },
+        ),
+        _gap,
+        DateField(label: t.date, value: _date, onChanged: (d) => setState(() => _date = d)),
+        _gap,
+        TextFormField(
+          controller: _note,
+          maxLines: 3,
+          decoration: _dec(t.comment, hint: t.investmentHint, icon: Icons.notes_rounded),
+        ),
+      ],
+    );
+  }
+}
+
 // ======================= Заказ =======================
 
 class OrderFormPage extends StatefulWidget {

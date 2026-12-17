@@ -24,11 +24,12 @@ class ReportsScreen extends StatelessWidget {
       listenable: Listenable.merge([store, AppSettings.I]),
       builder: (context, _) {
         final months = store.months;
-        var totalIncome = 0, totalExpense = 0, totalOrders = 0, ordersCount = 0;
+        var totalIncome = 0, totalExpense = 0, totalInvestment = 0, totalOrders = 0, ordersCount = 0;
         for (final m in months) {
           final s = store.summary(m);
           totalIncome += s.incomeCents;
           totalExpense += s.expenseCents;
+          totalInvestment += s.investmentCents;
           totalOrders += s.ordersCents;
           ordersCount += s.ordersCount;
         }
@@ -75,6 +76,7 @@ class ReportsScreen extends StatelessWidget {
                 children: [
                   KeyValue(t.income, money(totalIncome), color: c.income),
                   KeyValue(t.expense, money(totalExpense), color: c.expense),
+                  KeyValue(t.investments, money(totalInvestment), color: c.income),
                   const Divider(height: 18),
                   KeyValue(totalProfit >= 0 ? t.profit : t.loss, money(totalProfit),
                       color: totalProfit >= 0 ? c.income : c.expense, strong: true),
@@ -126,6 +128,7 @@ class _MonthCard extends StatelessWidget {
               Row(children: [
                 _mini(context, t.income, money(s.incomeCents), c.income),
                 _mini(context, t.expense, money(s.expenseCents), c.expense),
+                _mini(context, t.investments, money(s.investmentCents), c.income),
                 _mini(context, t.ordersCountLabel, '${s.ordersCount} · ${money(s.ordersCents)}', null),
               ]),
             ],

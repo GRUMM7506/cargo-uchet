@@ -20,12 +20,14 @@ void main() {
       paymentsCents: 30000,
       depositsCents: 15000,
       expenseCents: 20000,
+      investmentCents: 5000,
       ordersCents: 90000,
       ordersCount: 2,
       expensesByCategory: {},
     );
     expect(s.incomeCents, 45000);
     expect(s.profitCents, 25000);
+    expect(s.investmentCents, 5000);
   });
 
   test('заказ: дата залога и просрочка', () {

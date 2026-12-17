@@ -203,7 +203,6 @@ class Expense {
   final int amountCents;
   final DateTime spentAt;
   final String note;
-
   const Expense({
     this.id,
     required this.category,
@@ -228,6 +227,38 @@ class Expense {
         currency: (m['currency'] as String?) ?? 'USD',
         amountCents: m['amount_cents'] as int,
         spentAt: dateFromDb(m['spent_at'] as String),
+        note: (m['note'] as String?) ?? '',
+      );
+}
+
+class Investment {
+  final int? id;
+  final String currency;
+  final int amountCents;
+  final DateTime investedAt;
+  final String note;
+
+  const Investment({
+    this.id,
+    this.currency = 'USD',
+    required this.amountCents,
+    required this.investedAt,
+    this.note = '',
+  });
+
+  Map<String, Object?> toMap() => {
+        'id': id,
+        'currency': currency,
+        'amount_cents': amountCents,
+        'invested_at': dateToDb(investedAt),
+        'note': note,
+      };
+
+  factory Investment.fromMap(Map<String, Object?> m) => Investment(
+        id: m['id'] as int,
+        currency: (m['currency'] as String?) ?? 'USD',
+        amountCents: m['amount_cents'] as int,
+        investedAt: dateFromDb(m['invested_at'] as String),
         note: (m['note'] as String?) ?? '',
       );
 }
@@ -268,6 +299,7 @@ class MonthSummary {
   final int paymentsCents; // оплаты, полученные в месяце
   final int depositsCents; // залоги, полученные в месяце
   final int expenseCents; // расходы месяца
+  final int investmentCents; // личные вложения владельца в компанию
   final int ordersCents; // сумма заказов, принятых в месяце
   final int ordersCount;
   final Map<String, int> expensesByCategory;
@@ -277,6 +309,7 @@ class MonthSummary {
     required this.paymentsCents,
     required this.depositsCents,
     required this.expenseCents,
+    this.investmentCents = 0,
     required this.ordersCents,
     required this.ordersCount,
     required this.expensesByCategory,
