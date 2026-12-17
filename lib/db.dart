@@ -139,7 +139,10 @@ class AppDatabase {
       db = await openDatabase(filePath, readOnly: true, singleInstance: false);
       final rows = await db.rawQuery("SELECT name FROM sqlite_master WHERE type='table'");
       final names = rows.map((r) => r['name']).toSet();
-      return names.containsAll(['clients', 'orders', 'payments', 'expenses', 'investments']);
+      final v = await db.getVersion();
+      return v >= 1 && v <= version &&
+          names.containsAll(['clients', 'orders', 'payments', 'expenses',
+            if (v >= 6) 'investments']);
     } catch (_) {
       return false;
     } finally {
